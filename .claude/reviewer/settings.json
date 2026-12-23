@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Edit(handoff/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File C:/Users/alisa/DS-ML-DL/Business-Intelligence-Projects/.claude/reviewer/guard.ps1",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  }
+}

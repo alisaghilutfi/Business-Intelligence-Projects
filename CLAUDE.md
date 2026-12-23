@@ -51,6 +51,21 @@ the original reference document.
 
 - Branching: short-lived branches (`feat/<slug>-<topic>`, `docs/…`, `chore/…`) → PR → `main`. No dev/test chain (no Fabric workspace sync). Never push directly to `main`.
 
+### Task handoff (trial)
+
+Applies only when the user points you to a task file in `handoff/`. Template: `handoff/_TEMPLATE.md`.
+
+- ProjectPlanner (Claude Desktop) writes Spec; its only writes are in `handoff/`.
+- FabricEngineer executes only a task with `Status: approved` or `changes`, and fills Execution.
+- project-reviewer (`.claude/reviewer/start.ps1`) fills Review and never fixes anything.
+- Only the user fills Approval and Decision, and merges the PR.
+- Acceptance criteria are frozen at approval. Two review rounds at most, then the user decides.
+- Work in this repo only. Do not read or change other repositories.
+
+FabricEngineer: set `Status: executing`; branch from `main`; show the diff and wait for the
+user before committing; stage named paths only; push the branch and open a PR, never merge it;
+record branch and commit; set `Status: in-review`. Answer each finding with fixed or disputed.
+
 ---
 
 ## Tech stack
