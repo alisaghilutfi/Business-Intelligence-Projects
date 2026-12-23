@@ -21,3 +21,7 @@ node_modules/
 # retail-profitability: raw source and processed output data
 projects/retail-profitability/_data/
 projects/retail-profitability/_output/
+
+# Agent task files: local only, this repo is public
+handoff/*
+!handoff/_TEMPLATE.md
