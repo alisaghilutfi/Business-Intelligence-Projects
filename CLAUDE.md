@@ -9,6 +9,11 @@ BI portfolio monorepo. Power BI Desktop / PBIP reports across Finance, Ecommerce
 ### Repo structure
 
 - HARNESS.md — workflow patterns, PBIP gotchas, session learnings. Read at session start.
+- PROJECTS.md — repo-local implementation plan and completed waves.
+- `.claude/agents/` — subagents (model-reviewer, pbir-reviewer, project-state-reviewer, session-recap-writer) and the project-reviewer role.
+- `.claude/commands/` — project slash commands; `.claude/reviewer/` — launcher, guard hook and settings for the restricted reviewer session.
+- `handoff/` — task files for the handoff trial (local, gitignored); only `_TEMPLATE.md` is tracked.
+- `_template/` and `projects/_template/` — scaffolds used by `/new-project`.
 
 ### Projects
 
@@ -49,7 +54,7 @@ the original reference document.
 
 ### Git
 
-- Branching: short-lived branches (`feat/<slug>-<topic>`, `docs/…`, `chore/…`) → PR → `main`. No dev/test chain (no Fabric workspace sync). Never push directly to `main`.
+- Branching: short-lived branches (`feat/<slug>-<topic>`, `fix/<slug>-<topic>`, `docs/…`, `chore/…`) → PR → `main`. No dev/test chain (no Fabric workspace sync). Never push directly to `main`.
 
 ### Task handoff (trial)
 

@@ -4,22 +4,25 @@ This document captures the workflow, tooling, and hard-won lessons for building 
 
 ---
 
-## The Two-Harness System
+## The Three-Role Workflow (trial)
 
 ```
-ProjectPlanner (claude.ai)          FabricEngineer (Claude Code / Power BI Desktop)
-─────────────────────────────       ──────────────────────────────────────────────
-Report design consultation          PBIR edits, TMDL writes
-DAX review                          Desktop Bridge operations
-PBIR architecture                   Git add / commit / push
-Session planning                    Execute approved plan
-Never executes                      Never makes architectural decisions
-                                    without ProjectPlanner input
+ProjectPlanner              FabricEngineer                 project-reviewer
+(Claude Desktop)            (Claude Code, VS Code)         (separate, restricted session)
+─────────────────────       ─────────────────────────      ─────────────────────────────
+Writes the task spec        Executes an approved task      Checks each acceptance criterion
+and acceptance criteria     on a branch, opens a PR        with its own evidence
+Writes only in handoff/     PBIR edits, TMDL writes,       Fixes nothing; read-only commands
+Never executes              git; never merges              plus edits inside handoff/
 ```
 
-**ProjectPlanner** is the design brain. It reads context files, reviews DAX, proposes PBIR architecture, and produces the session plan. It never writes files or executes commands.
+The repo owner approves the spec, does the criteria marked `by: user`, decides, and merges. The handoff is one task file per task in `handoff/` (template `handoff/_TEMPLATE.md`; task files are local and gitignored). Acceptance criteria are frozen at approval and a task gets two review rounds at most. Small tasks skip the handoff: a branch and a PR are enough. The subagents in `.claude/agents/` (model-reviewer, pbir-reviewer, project-state-reviewer, session-recap-writer) are helpers that FabricEngineer or the owner call, not one of the three roles. The rules are in the root `CLAUDE.md` ("Task handoff").
 
-**FabricEngineer** is the execution arm. It implements the approved plan — editing PBIR JSON, writing TMDL via the Desktop Bridge, managing Git. It does not make architectural decisions without prior ProjectPlanner input.
+**ProjectPlanner** is the design brain. It reads context files, reviews DAX, proposes PBIR architecture, and writes the task spec. Its only writes are task files in `handoff/`.
+
+**FabricEngineer** is the execution arm. It implements the approved spec — editing PBIR JSON, writing TMDL via the Desktop Bridge, managing Git. It does not make architectural decisions without prior ProjectPlanner input, and it does not merge.
+
+**project-reviewer** is launched with `.claude/reviewer/start.ps1` as its own session. A guard hook blocks everything except a short list of read-only commands and edits inside `handoff/`.
 
 **Context files:** each project maintains its own `CLAUDE.md`, `state.md`, and `decisions.md` under `projects/<slug>/`. These are the ground truth for project status and design decisions.
 
@@ -39,6 +42,8 @@ Never executes                      Never makes architectural decisions
 ```
 
 ### Start-of-session (FabricEngineer)
+
+For a handoff task, work from the task file: execute only a task with `Status: approved` or `changes`.
 
 ```
 1. Read HARNESS.md
@@ -62,6 +67,8 @@ Never executes                      Never makes architectural decisions
 ```
 
 `/end-session <slug>` triggers session-recap-writer to update state.md and propose the commit. Run `/validate <slug>` before committing.
+
+For a handoff task, FabricEngineer also fills the Execution section of the task file, sets `Status: in-review`, and stops; the reviewer and the owner take it from there.
 
 ---
 
@@ -88,7 +95,7 @@ This prevents silent drift in long sessions where the original goal gets lost ac
 ## Git Branch Strategy
 
 - Short-lived branches → PR → `main` (no dev/test chain)
-- Branch naming: `<slug>/<description>` e.g. `competitor-sales/fix-geography-relationship`
+- Branch naming: `feat/<slug>-<topic>`, `fix/<slug>-<topic>`, `docs/<topic>` or `chore/<topic>`, e.g. `fix/competitor-sales-geography-relationship`
 - `protect-main` ruleset active: Restrict deletions, Block force pushes, Require PR (0 approvals, bypass: alisaghilutfi)
 - Never push directly to `main`
 
@@ -233,6 +240,10 @@ Changed 2026-11-11 (template 164bd2d, PR #12): the original hard block stopped a
 
 Hook uses `$SECRET_PAT` variable pattern (single-line grep) — avoids broken `\` continuation in POSIX sh.
 
+### Task handoff and guarded reviewer (trial, 2026-12-23)
+
+Task files in `handoff/` and the restricted `project-reviewer` session (`.claude/reviewer/`) added via PR #21; check rules tightened in PR #23. First trial tasks: PR #22 (README images) and PR #24 (ecommerce model clean-up).
+
 ---
 
-*Last updated: 2026-11-11*
+*Last updated: 2026-12-23*
