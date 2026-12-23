@@ -6,7 +6,7 @@ four external suppliers — and identifying the exact volume threshold where the
 recommendation switches, so procurement has a data-backed position before committing
 to capital investment or a supply contract.
 
-![Dashboard](docs/images/dashboard_supply-chain.png)
+![Dashboard](docs/images/dashboard_01_Supplier_Selection.PNG)
 
 ---
 

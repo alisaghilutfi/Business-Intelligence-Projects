@@ -6,7 +6,7 @@ geographies for C-suite, and specific operational exceptions (failed transaction
 anomalous fee patterns) for the operations team — served from a single report without
 forcing either audience to navigate a page designed for the other.
 
-![Dashboard](docs/images/dashboard_finance-analysis.png)
+![Dashboard](docs/images/Executeive%20Summary.png)
 
 ---
 

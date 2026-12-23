@@ -5,7 +5,7 @@ answering two levers that together determine net profitability: where shipping c
 be reduced without hurting revenue, and which product combinations most reliably drive
 cross-sell and upsell conversions.
 
-![Dashboard](docs/images/dashboard_ecommerce-analysis.png)
+![Dashboard](docs/images/dashboard_01_Executive_Summary.PNG)
 
 ---
 
