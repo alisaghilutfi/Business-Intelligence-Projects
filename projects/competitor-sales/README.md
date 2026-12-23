@@ -5,7 +5,7 @@ across 6 countries and 14 competing manufacturers (2014–2021). Answers one que
 where should Sintec focus product, geography, and pricing strategy to defend and grow
 market share against 13 competitors?
 
-![Dashboard](docs/images/dashboard_CompetitorSales.png)
+![Dashboard](docs/images/dashboard_01_Competitor-Sales-Analysis.PNG)
 
 ---
 

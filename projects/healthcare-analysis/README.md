@@ -5,7 +5,7 @@ length of stay (LOS) and cost per discharge for elective hip replacement surgery
 and decomposing what patient and facility factors explain the variance — built on
 New York State 2016 inpatient discharge data (26,286 stays).
 
-![Dashboard](docs/images/dashboard_healthcare-analysis.png)
+![Dashboard](docs/images/dashboard_1_LOS_Comparison.PNG)
 
 ---
 
