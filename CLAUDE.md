@@ -65,6 +65,8 @@ Applies only when the user points you to a task file in `handoff/`. Template: `h
 FabricEngineer: set `Status: executing`; branch from `main`; show the diff and wait for the
 user before committing; stage named paths only; push the branch and open a PR, never merge it;
 record branch and commit; set `Status: in-review`. Answer each finding with fixed or disputed.
+Under "Deviations" and "Not done", write `none` rather than leaving them blank. Criteria marked
+`by: user` are for the user to check.
 
 ---
 
