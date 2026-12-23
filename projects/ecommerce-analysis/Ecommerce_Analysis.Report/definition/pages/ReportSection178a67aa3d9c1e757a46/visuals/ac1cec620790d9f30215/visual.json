@@ -39,13 +39,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "New_Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Customer LTV (avg)"
                 }
               },
-              "queryRef": "New_Measures.Customer LTV (avg)",
+              "queryRef": "_Measures.Customer LTV (avg)",
               "nativeQueryRef": "Customer LTV (avg)"
             }
           ]
@@ -58,7 +58,7 @@
               "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "New_Measures"
+                    "Entity": "_Measures"
                   }
                 },
                 "Property": "Customer LTV (avg)"
@@ -132,7 +132,7 @@
                       },
                       {
                         "Name": "n",
-                        "Entity": "New_Measures",
+                        "Entity": "_Measures",
                         "Type": 0
                       }
                     ],

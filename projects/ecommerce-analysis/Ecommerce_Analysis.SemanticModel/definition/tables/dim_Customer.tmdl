@@ -1,4 +1,4 @@
-/// Customer dimension. One row per customer. Contains customer ID, order city, state, postal code, and lat/lon. Join key: Customer ID → fact_Sales. Also joined to dim_State_Mapping via Order State (M:M, BothDirections — intentional for geographic enrichment).
+/// Customer dimension. Grain: one row per Customer ID. Source: dim_customers.csv (public DataCamp dataset) loaded with Power Query. Join key: Customer ID to fact_Sales; joined to dim_State_Mapping on Order State as many-to-many, both directions (intentional). Limitations: Order City, Order Postal, Latitude and Longitude are not used by any visual; fictitious data, no real customer information.
 table dim_Customer
 	lineageTag: b9eb9791-99b5-44ff-b69a-0c39e2068805
 
@@ -30,6 +30,7 @@ table dim_Customer
 
 	column 'Order State'
 		dataType: string
+		isHidden
 		lineageTag: f8617f8a-80a3-468f-a5b4-ab688d0fce1b
 		summarizeBy: none
 		sourceColumn: Order State

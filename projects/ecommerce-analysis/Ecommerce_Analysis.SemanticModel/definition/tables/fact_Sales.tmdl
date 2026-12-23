@@ -1,113 +1,10 @@
-/// Fact table. One row per line item sold (product × customer × invoice). Grain: Stock Code × Invoice No × Transaction Date. Contains quantity, sales revenue, unit price, shipping cost, COGS, and profit. ~500K rows, Dec 2020–Dec 2021 (Whiskique fictitious dataset).
+/// Fact table. Grain: one row per line item sold (Stock Code x Invoice No x Transaction Date); 24,404 rows as of T002 (Dec 2020 - Dec 2021). Source: fact_sales.csv (public DataCamp dataset, fictitious Whiskique pet supply data) loaded with Power Query; rows with a blank Invoice No are removed and one product description is renamed. Shipping Cost, COGS and Profit (Baseline) are calculated columns derived from dim_Product. Limitations: findings are illustrative, not empirical; Transaction Date is a date-time column, so the relationship to dim_Date (date-only) may mismatch (not verified).
 table fact_Sales
 	lineageTag: 24ef9dec-5759-49ec-a242-42b449b59d51
 
-	/// Total number of rows in fact_Sales. Used for data validation and QA checks.
-	measure Total_Rows =
-			VAR RowCount = COUNTROWS(fact_Sales)
-			RETURN
-			    RowCount
-		formatString: 0
-		displayFolder: Diagnostics
-		lineageTag: 79c9501f-3df4-4eae-918e-964111d1b487
-
-	/// Baseline shipping cost using a tiered model: first unit at full cost, each additional unit at 70% of unit shipping cost. This is the pre-optimisation benchmark.
-	measure 'Shipping (Baseline)' =
-			VAR ShippingBaseline =
-			    SUMX(
-			        fact_Sales,
-			        IF(
-			            fact_Sales[Quantity] = 1,
-			            fact_Sales[Shipping Cost],
-			            fact_Sales[Shipping Cost] + (((fact_Sales[Quantity]) - 1) * (fact_Sales[Shipping Cost] * 0.7))
-			        )
-			    )
-			RETURN
-			    ShippingBaseline
-		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
-		displayFolder: Shipping
-		lineageTag: 4ce7fb25-dc74-4ef0-a16f-43f7d3665a53
-
-	/// Projected shipping cost under the what-if blended cost factor parameter. Additional units beyond the first are discounted by the factor from the What-if quantity slicer.
-	measure 'Shipping (What-if)' =
-			VAR ShippingWhatIf =
-			    SUMX(
-			        fact_Sales,
-			        IF(
-			            fact_Sales[Quantity] = 1,
-			            fact_Sales[Shipping Cost],
-			            fact_Sales[Shipping Cost] + (((fact_Sales[Quantity]) - 1) * (fact_Sales[Shipping Cost] * [Blended Shipping Cost Factor]))
-			        )
-			    )
-			RETURN
-			    ShippingWhatIf
-		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
-		displayFolder: Shipping
-		lineageTag: ee19cd41-4ec2-440d-b4c3-2507217420cb
-
-	/// Potential shipping cost saving from consolidation: Shipping (Baseline) minus Shipping (What-if). Positive values indicate cost reduction under the what-if scenario.
-	measure 'Shipping (Difference)' =
-			VAR Baseline = [Shipping (Baseline)]
-			VAR WhatIf = [Shipping (What-if)]
-			RETURN
-			    Baseline - WhatIf
-		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
-		displayFolder: Shipping
-		lineageTag: 07a4163c-1136-472a-a802-5f7a0d694757
-
-	/// Cumulative baseline shipping cost up to the current date in context, using ALLSELECTED(fact_Sales) to respect page-level filters while ignoring visual-level date filters. Date boundary is driven by fact_Market_Baskets[Transaction Date].
-	measure 'Baseline running total' =
-			VAR CurrentDate = MAX(fact_Market_Baskets[Transaction Date])
-			VAR RunningTotal =
-			    SUMX(
-			        FILTER(
-			            ALLSELECTED(fact_Sales),
-			            fact_Sales[Transaction Date] <= CurrentDate
-			        ),
-			        [Shipping (Baseline)]
-			    )
-			RETURN
-			    RunningTotal
-		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
-		displayFolder: Shipping
-		lineageTag: dc4b5dbc-da47-46c9-b51f-acb6f2517902
-
-	/// Cumulative what-if shipping cost up to the current date in context, using ALLSELECTED(fact_Sales) to respect page-level filters while ignoring visual-level date filters. Date boundary is driven by fact_Market_Baskets[Transaction Date].
-	measure 'What-if running total' =
-			VAR CurrentDate = MAX(fact_Market_Baskets[Transaction Date])
-			VAR RunningTotal =
-			    SUMX(
-			        FILTER(
-			            ALLSELECTED(fact_Sales),
-			            fact_Sales[Transaction Date] <= CurrentDate
-			        ),
-			        [Shipping (What-if)]
-			    )
-			RETURN
-			    RunningTotal
-		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
-		displayFolder: Shipping
-		lineageTag: af65176d-21ed-402c-ab22-d39bd7da29bf
-
-	/// Cumulative shipping cost saving (Baseline minus What-if) up to the current date in context. Uses ALLSELECTED(fact_Sales) — respects page filters, ignores visual date axis. Date boundary driven by fact_Market_Baskets[Transaction Date].
-	measure 'Difference running total' =
-			VAR CurrentDate = MAX(fact_Market_Baskets[Transaction Date])
-			VAR RunningTotal =
-			    SUMX(
-			        FILTER(
-			            ALLSELECTED(fact_Sales),
-			            fact_Sales[Transaction Date] <= CurrentDate
-			        ),
-			        [Shipping (Difference)]
-			    )
-			RETURN
-			    RunningTotal
-		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
-		displayFolder: Shipping
-		lineageTag: 3fcbc3e7-adc5-467b-83b3-5bd3f93c8944
-
 	column 'Transaction Date'
 		dataType: dateTime
+		isHidden
 		formatString: General Date
 		lineageTag: 89930a80-e89a-4f9e-8a7c-ebfd42f515f4
 		summarizeBy: none
@@ -132,6 +29,7 @@ table fact_Sales
 
 	column Description
 		dataType: string
+		isHidden
 		lineageTag: 92eaf87a-7fae-4577-a33d-cd27f157bab4
 		summarizeBy: none
 		sourceColumn: Description
@@ -159,6 +57,7 @@ table fact_Sales
 
 	column Quantity
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 7cb32cd8-07ba-4620-8e6a-c6885dc4e3d7
 		summarizeBy: sum
@@ -168,6 +67,7 @@ table fact_Sales
 
 	column Sales
 		dataType: double
+		isHidden
 		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
 		lineageTag: 58f6f49b-1aff-4c66-b5e0-2620146d4a5e
 		summarizeBy: sum
@@ -179,6 +79,7 @@ table fact_Sales
 
 	column 'Unit Price'
 		dataType: double
+		isHidden
 		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
 		lineageTag: 88148d33-bad4-4bc7-a4c6-dc0e7dba68f3
 		summarizeBy: sum
@@ -187,6 +88,7 @@ table fact_Sales
 		annotation SummarizationSetBy = Automatic
 
 	column 'Shipping Cost' = RELATED(dim_Product[Shipping_Cost_1000_mile])
+		isHidden
 		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
 		lineageTag: 958d867f-3c4c-4f9e-8366-5cf24ea1854d
 		summarizeBy: sum
@@ -194,6 +96,7 @@ table fact_Sales
 		annotation SummarizationSetBy = Automatic
 
 	column COGS = fact_Sales[Quantity]*RELATED(dim_Product[Landed Cost])
+		isHidden
 		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
 		lineageTag: ae91ba08-8e5a-4bcb-8c6f-5d5bc282b013
 		summarizeBy: sum
@@ -201,6 +104,7 @@ table fact_Sales
 		annotation SummarizationSetBy = Automatic
 
 	column 'Profit (Baseline)' = fact_Sales[Sales]-fact_Sales[COGS]-[Shipping (Baseline)]
+		isHidden
 		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
 		lineageTag: bbfcb7bb-b230-41b5-aa4d-03ea572ad322
 		summarizeBy: sum

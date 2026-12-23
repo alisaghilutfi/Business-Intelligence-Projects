@@ -1,0 +1,179 @@
+/// Measure container. Grain: holds no data (one hidden placeholder column on a single blank row). Source: DAX calculated table {BLANK()}; all 12 model measures live here, organised by display folder. Limitations: the placeholder column must stay hidden; the running-total measures depend on fact_Market_Baskets[Transaction Date], and implicit column aggregations in some visuals are not yet replaced by measures.
+table _Measures
+	lineageTag: d58e0f32-9c73-476c-a8e7-a8476bffca78
+
+	/// Count of distinct customer IDs in fact_Sales within the current filter context. Uses DISTINCTCOUNTNOBLANK to exclude blank Customer IDs.
+	measure 'Number of Customers' =
+			VAR UniqueCustomers = DISTINCTCOUNTNOBLANK(fact_Sales[Customer ID])
+			RETURN
+			    UniqueCustomers
+		formatString: 0
+		displayFolder: Customers
+		lineageTag: fb191a4b-03f0-4355-b663-09c7628d42ab
+
+	/// Average customer lifetime value: total sales divided by number of distinct customers. Simple average — does not account for purchase frequency or tenure.
+	measure 'Customer LTV (avg)' =
+			VAR TotalSales = SUM(fact_Sales[Sales])
+			VAR CustomerCount = [Number of Customers]
+			RETURN
+			    DIVIDE(TotalSales, CustomerCount)
+		displayFolder: Customers
+		lineageTag: 9c06152f-e69f-45b5-b3d9-9a43a1415e08
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Baseline profit margin: total Profit (Baseline) divided by total Sales. Based on the COGS-derived profit column, not the what-if shipping scenario.
+	measure 'Profit %' =
+			VAR TotalProfit = SUM(fact_Sales[Profit (Baseline)])
+			VAR TotalSales = SUM(fact_Sales[Sales])
+			RETURN
+			    DIVIDE(TotalProfit, TotalSales)
+		formatString: #,0.00\ %;-#,0.00\ %;#,0.00\ %
+		displayFolder: Profitability
+		lineageTag: ab63c971-0e38-41cf-b223-490a67da8ff7
+
+	/// Total number of rows in fact_Sales. Used for data validation and QA checks.
+	measure Total_Rows =
+			VAR RowCount = COUNTROWS(fact_Sales)
+			RETURN
+			    RowCount
+		formatString: 0
+		displayFolder: Diagnostics
+		lineageTag: 79c9501f-3df4-4eae-918e-964111d1b487
+
+	/// Baseline shipping cost using a tiered model: first unit at full cost, each additional unit at 70% of unit shipping cost. This is the pre-optimisation benchmark.
+	measure 'Shipping (Baseline)' =
+			VAR ShippingBaseline =
+			    SUMX(
+			        fact_Sales,
+			        IF(
+			            fact_Sales[Quantity] = 1,
+			            fact_Sales[Shipping Cost],
+			            fact_Sales[Shipping Cost] + (((fact_Sales[Quantity]) - 1) * (fact_Sales[Shipping Cost] * 0.7))
+			        )
+			    )
+			RETURN
+			    ShippingBaseline
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Shipping
+		lineageTag: 4ce7fb25-dc74-4ef0-a16f-43f7d3665a53
+
+	/// Projected shipping cost under the what-if blended cost factor parameter. Additional units beyond the first are discounted by the factor from the What-if quantity slicer.
+	measure 'Shipping (What-if)' =
+			VAR ShippingWhatIf =
+			    SUMX(
+			        fact_Sales,
+			        IF(
+			            fact_Sales[Quantity] = 1,
+			            fact_Sales[Shipping Cost],
+			            fact_Sales[Shipping Cost] + (((fact_Sales[Quantity]) - 1) * (fact_Sales[Shipping Cost] * [Blended Shipping Cost Factor]))
+			        )
+			    )
+			RETURN
+			    ShippingWhatIf
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Shipping
+		lineageTag: ee19cd41-4ec2-440d-b4c3-2507217420cb
+
+	/// Potential shipping cost saving from consolidation: Shipping (Baseline) minus Shipping (What-if). Positive values indicate cost reduction under the what-if scenario.
+	measure 'Shipping (Difference)' =
+			VAR Baseline = [Shipping (Baseline)]
+			VAR WhatIf = [Shipping (What-if)]
+			RETURN
+			    Baseline - WhatIf
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Shipping
+		lineageTag: 07a4163c-1136-472a-a802-5f7a0d694757
+
+	/// Cumulative baseline shipping cost up to the current date in context, using ALLSELECTED(fact_Sales) to respect page-level filters while ignoring visual-level date filters. Date boundary is driven by fact_Market_Baskets[Transaction Date].
+	measure 'Baseline running total' =
+			VAR CurrentDate = MAX(fact_Market_Baskets[Transaction Date])
+			VAR RunningTotal =
+			    SUMX(
+			        FILTER(
+			            ALLSELECTED(fact_Sales),
+			            fact_Sales[Transaction Date] <= CurrentDate
+			        ),
+			        [Shipping (Baseline)]
+			    )
+			RETURN
+			    RunningTotal
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: Shipping
+		lineageTag: dc4b5dbc-da47-46c9-b51f-acb6f2517902
+
+	/// Cumulative what-if shipping cost up to the current date in context, using ALLSELECTED(fact_Sales) to respect page-level filters while ignoring visual-level date filters. Date boundary is driven by fact_Market_Baskets[Transaction Date].
+	measure 'What-if running total' =
+			VAR CurrentDate = MAX(fact_Market_Baskets[Transaction Date])
+			VAR RunningTotal =
+			    SUMX(
+			        FILTER(
+			            ALLSELECTED(fact_Sales),
+			            fact_Sales[Transaction Date] <= CurrentDate
+			        ),
+			        [Shipping (What-if)]
+			    )
+			RETURN
+			    RunningTotal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		displayFolder: Shipping
+		lineageTag: af65176d-21ed-402c-ab22-d39bd7da29bf
+
+	/// Cumulative shipping cost saving (Baseline minus What-if) up to the current date in context. Uses ALLSELECTED(fact_Sales) — respects page filters, ignores visual date axis. Date boundary driven by fact_Market_Baskets[Transaction Date].
+	measure 'Difference running total' =
+			VAR CurrentDate = MAX(fact_Market_Baskets[Transaction Date])
+			VAR RunningTotal =
+			    SUMX(
+			        FILTER(
+			            ALLSELECTED(fact_Sales),
+			            fact_Sales[Transaction Date] <= CurrentDate
+			        ),
+			        [Shipping (Difference)]
+			    )
+			RETURN
+			    RunningTotal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		displayFolder: Shipping
+		lineageTag: 3fcbc3e7-adc5-467b-83b3-5bd3f93c8944
+
+	/// Returns the currently selected quantity tier from the What-if quantity slicer. Defaults to 5 when nothing is selected.
+	measure 'What-if quantity Value' =
+			VAR SelectedQty = SELECTEDVALUE('What-if quantity'[What-if quantity], 5)
+			RETURN
+			    SelectedQty
+		formatString: 0
+		displayFolder: What-if
+		lineageTag: cfc37dba-000e-43fe-bc74-681d5c6750e0
+
+	/// Tiered discount factor applied to additional units beyond the first in the what-if shipping scenario. Tiers: 1 unit=1.0 (no discount), 2 units=0.8, 3–4=0.6, 5–7=0.5, 8–9=0.4, 10+=0.3.
+	measure 'Blended Shipping Cost Factor' =
+			VAR Qty = [What-if quantity Value]
+			VAR Factor =
+			    IF(Qty <= 1, 1,
+			    IF(Qty <= 2, 0.8,
+			    IF(Qty <= 4, 0.6,
+			    IF(Qty <= 7, 0.5,
+			    IF(Qty <= 9, 0.4,
+			       0.3)))))
+			RETURN
+			    Factor
+		displayFolder: What-if
+		lineageTag: 93eba94b-fa6c-4006-8eab-1730d1364560
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Placeholder
+		isHidden
+		formatString: 0
+		lineageTag: b52d55b0-7065-4bfc-b117-af2a74b35fcd
+		summarizeBy: sum
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures-c039d19e-41da-43dd-aa2a-22b9d94e1653 = calculated
+		mode: import
+		source = {BLANK()}
+
+	annotation PBI_Id = 092185591c084d22a2c800223b576fbf
+

@@ -57,13 +57,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "fact_Sales"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Shipping (Baseline)"
                 }
               },
-              "queryRef": "Sales.Shipping (Baseline)",
+              "queryRef": "_Measures.Shipping (Baseline)",
               "nativeQueryRef": "Shipping (Baseline)"
             }
           ]
@@ -77,7 +77,7 @@
                     "Measure": {
                       "Expression": {
                         "SourceRef": {
-                          "Entity": "fact_Sales"
+                          "Entity": "_Measures"
                         }
                       },
                       "Property": "Shipping (Baseline)"
@@ -89,7 +89,7 @@
                         "Measure": {
                           "Expression": {
                             "SourceRef": {
-                              "Entity": "fact_Sales"
+                              "Entity": "_Measures"
                             }
                           },
                           "Property": "Shipping (Baseline)"
@@ -101,7 +101,7 @@
                   "Operator": 3
                 }
               },
-              "queryRef": "Divide(Sales.Shipping (Baseline), ScopedEval(Sales.Shipping (Baseline), []))",
+              "queryRef": "Divide(_Measures.Shipping (Baseline), ScopedEval(_Measures.Shipping (Baseline), []))",
               "nativeQueryRef": "%GT Shipping (Baseline)"
             }
           ]

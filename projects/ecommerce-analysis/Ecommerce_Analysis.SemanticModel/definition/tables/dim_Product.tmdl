@@ -1,9 +1,10 @@
-/// Product dimension. One row per stock-keeping unit. Contains stock code, description, category, weight, landed cost, and shipping cost per 1,000 miles. Join key: Stock Code → fact_Sales.
+/// Product dimension. Grain: one row per Stock Code (product). Source: dim_products.csv (public DataCamp dataset) loaded with Power Query. Join key: Stock Code to fact_Sales. Limitations: shipping cost per 1,000 miles is a single uniform rate per product, not real carrier tiers; Weight is not used by any measure or visual; fictitious data.
 table dim_Product
 	lineageTag: 7f80cf0b-f068-41e3-912c-f712ce84927e
 
 	column 'Stock Code'
 		dataType: string
+		isHidden
 		lineageTag: f8e4b4c6-841b-429b-8ed2-dc7036cce651
 		summarizeBy: none
 		sourceColumn: Stock Code
@@ -12,6 +13,7 @@ table dim_Product
 
 	column Weight
 		dataType: double
+		isHidden
 		lineageTag: ef69c441-6d3f-4d8a-ba14-84fe53d7860d
 		summarizeBy: none
 		sourceColumn: Weight
@@ -22,6 +24,7 @@ table dim_Product
 
 	column 'Landed Cost'
 		dataType: double
+		isHidden
 		lineageTag: 8d0e908f-5b96-4667-99dc-d27737dc0718
 		summarizeBy: none
 		sourceColumn: Landed Cost
@@ -32,6 +35,7 @@ table dim_Product
 
 	column Shipping_Cost_1000_mile
 		dataType: double
+		isHidden
 		lineageTag: 93edf484-f453-4fd5-846a-48cdddee13e0
 		summarizeBy: none
 		sourceColumn: Shipping_Cost_1000_mile

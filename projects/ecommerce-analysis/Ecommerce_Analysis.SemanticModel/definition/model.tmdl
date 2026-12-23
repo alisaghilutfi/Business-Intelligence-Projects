@@ -18,7 +18,7 @@ ref table LocalDateTable_3b12500c-20c3-425c-b5ba-3e423cc50b23
 ref table dim_Customer
 ref table dim_Product
 ref table dim_State_Mapping
-ref table New_Measures
+ref table _Measures
 ref table fact_Invoice_Totals
 ref table fact_Market_Baskets
 ref table LocalDateTable_0dc3eab1-8ff7-48e1-b902-d939221bdf02

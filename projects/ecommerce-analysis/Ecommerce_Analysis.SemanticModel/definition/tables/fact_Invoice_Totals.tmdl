@@ -1,9 +1,10 @@
-/// Invoice-level aggregation fact. One row per invoice (Invoice No). Contains total quantity and total sales per invoice. Used for invoice-level shipping consolidation analysis. Join key: Invoice No → fact_Sales (Many:One).
+/// Invoice-level aggregate. Grain: one row per Invoice No. Source: the same fact_sales.csv as fact_Sales, grouped by Invoice No in Power Query (total quantity and total sales per invoice). Joined to fact_Sales on Invoice No. Limitations: derived from fact_Sales source rows, not an independent source, so it cannot reconcile against it; fictitious dataset, figures illustrative.
 table fact_Invoice_Totals
 	lineageTag: 20177f86-654e-4218-9117-c8ea63e021fb
 
 	column 'Invoice No'
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 5997fb2d-74b5-4b57-8911-6081eb81fd32
 		summarizeBy: none
@@ -13,6 +14,7 @@ table fact_Invoice_Totals
 
 	column 'Total Quantity'
 		dataType: double
+		isHidden
 		lineageTag: 36cae707-4b43-432b-bf15-d1b21241a37c
 		summarizeBy: none
 		sourceColumn: Total Quantity
@@ -23,6 +25,7 @@ table fact_Invoice_Totals
 
 	column 'Total Sales'
 		dataType: double
+		isHidden
 		lineageTag: df43412d-8f39-4fcb-aa40-98f4c431eae2
 		summarizeBy: none
 		sourceColumn: Total Sales
