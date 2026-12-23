@@ -2,8 +2,8 @@
 
 An executive-facing Power BI report on the FinSight fictitious dataset answering two
 questions at different levels of detail: macro transaction trends across segments and
-geographies for C-suite, and specific operational exceptions (failed transactions,
-anomalous fee patterns) for the operations team — served from a single report without
+geographies for C-suite, and the individual transactions behind a customer segment
+(including failed ones) for the operations team — served from a single report without
 forcing either audience to navigate a page designed for the other.
 
 ![Dashboard](docs/images/Executeive%20Summary.png)
@@ -31,7 +31,7 @@ quadruples page maintenance cost and prevents cross-KPI comparison on a single v
 ```mermaid
 flowchart LR
     A([FinSight\nfictitious CSV dataset]) -->|Import| B[Star schema\nfact_Transactions\ndim_Customer · dim_Date]
-    B -->|Import| C[Finance Analysis.SemanticModel\n7 DAX measures · field parameter]
+    B -->|Import| C[Finance Analysis.SemanticModel\n27 DAX measures · field parameter]
     C -->|live connection| D[Finance Analysis.Report\n3-page report]
 
     style A fill:#E1F5EE,stroke:#0F6E56,color:#085041
@@ -55,8 +55,8 @@ flowchart LR
   preserved on landing; dynamic header (`Transaction Details: Retail`) confirms the
   active filter so the user always knows which slice they are examining.
 
-- **Monthly State Tooltip** — hover on the monthly trend line to surface top states
-  by active customer density for that month without navigating away from the page.
+- **Monthly State Tooltip** — hover on the monthly area chart to surface active
+  customers by state for that month without navigating away from the page.
 
 - **Conditional formatting on failed transactions** — warning-red tint makes
   exceptions scannable in a dense table without pre-filtering every session.
@@ -71,8 +71,8 @@ flowchart LR
 
 | Artifact | Type | Description |
 |---|---|---|
-| `Finance Analysis.Report` | Report | 3-page Power BI report — Executive Summary, Transaction Details, Operational Exceptions |
-| `Finance Analysis.SemanticModel` | Semantic model | Import · `_Measures` table · 7 DAX measures · field parameter `_Metrics` |
+| `Finance Analysis.Report` | Report | 3-page Power BI report — Executive Summary, Transaction Details (drill-through page), Monthly State Tooltip (tooltip page) |
+| `Finance Analysis.SemanticModel` | Semantic model | Import · `_Measures` table · 27 DAX measures · field parameter `_Metrics` |
 
 ---
 
@@ -80,24 +80,28 @@ flowchart LR
 
 | Display folder | What it answers |
 |---|---|
-| KPIs | Total Amount, Total Fees, Total Tax, Total Transactions — top-line aggregates |
-| Time Intelligence | PY Amount, YOY Amount, YOY% Amount — period-over-period trends via `SAMEPERIODLASTYEAR` |
+| Totals | Total Amount, Total Fees, Total Tax, Total Transactions, Average Transaction Value — top-line aggregates |
+| PYs, YOYs, YOY%s | Prior-year, year-over-year and year-over-year % variants of Amount, Fees, Tax, Transactions and Average Transaction Value (e.g. PY Amount, YOY Amount, YOY% Amount) via `SAMEPERIODLASTYEAR` |
+| Dynamic Titles | Chart titles that follow the active metric or selection, and the Transaction Details page title |
+| Tooltip | ToolTip Customers — active customers per state on the tooltip page |
 
 ---
 
 ## Report Pages
 
 **Page 1 — Executive Summary**
-Metric switcher (Amount / Fees / Tax / Transactions), KPI cards, monthly trend line
-chart with State Tooltip, segment breakdown. Slicers: segment, year.
+Metric switcher (Amount / Fees / Tax / Transactions), KPI cards with year-over-year %,
+monthly area chart with the State Tooltip, breakdowns by customer segment, state,
+gender and transaction status, and a matrix by transaction type. Slicers: year and metric.
 
-**Page 2 — Transaction Details**
-Drill-through target from Executive Summary. Dense transaction table with conditional
-formatting on failed transactions. Dynamic page header shows active filter context.
+**Page 2 — Transaction Details (drill-through)**
+Drill-through target from Executive Summary, filtered by customer segment. KPI cards
+and a transaction table with conditional formatting on failed transactions. The page
+title shows the active segment, or "All Segments".
 
-**Page 3 — Operational Exceptions**
-Failed transaction rate, anomalous fee patterns, segment and geography breakdowns
-for the operations team.
+**Page 3 — Monthly State Tooltip (tooltip)**
+Small tooltip page (320 × 240) shown when hovering the monthly area chart on the
+Executive Summary: active customers by state.
 
 ---
 

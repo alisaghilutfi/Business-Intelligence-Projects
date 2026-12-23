@@ -4,37 +4,40 @@ A BI-layer monorepo of Power BI, Excel, and SQL portfolio projects. All Power BI
 
 ## Agentic Workflow
 
-This repo uses a two-agent system powered by Claude and MCP tooling:
+Larger tasks use a **three-role workflow** built on Claude. It is a trial. Small tasks (a typo, a one-line fix) skip it and go straight to a branch and a PR.
 
 ```mermaid
 flowchart TD
-    A([Ali — Product Owner]) -->|plans & reviews| PP(ProjectPlanner\nclaude.ai)
-    A -->|executes| FE(FabricEngineer\nClaude Code VS Code)
-
-    PP -->|issues execution briefs| FE
-
-    FE -->|reads & writes PBIP files| FS[filesystem MCP\nlocal repo]
-    FE -->|semantic model read/write| PBM[powerbi-modeling-mcp\nXMLA endpoint]
-
-    PBM -->|connects to| DM[(Power BI Desktop\nlive model)]
-    FS -->|syncs to| GH[(GitHub\norigin/main)]
-
-    subgraph Per-Project Workflow
-        MR[model-reviewer agent\n.claude/agents/]
-        CMD[slash commands\n/new-project · /status]
-        DS[Lotusoftware design system\n.claude/skills/]
-    end
-
-    FE -->|invokes| MR
-    FE -->|runs| CMD
-    FE -->|loads| DS
+    PP["ProjectPlanner<br/>Claude Desktop"] -->|writes spec and<br/>acceptance criteria| TF[("Task file<br/>handoff/T-nnn")]
+    O(["Repo owner"]) -->|approves spec| TF
+    TF -->|status: approved| FE["FabricEngineer<br/>Claude Code in VS Code"]
+    FE -->|branch, edits, PR<br/>fills Execution| TF
+    FE --> PR[(Pull request)]
+    TF -->|status: in-review| RV["project-reviewer<br/>restricted Claude Code session"]
+    RV -->|checks each criterion<br/>fixes nothing| TF
+    O -->|by: user checks,<br/>decision, merge| PR
 ```
 
-**ProjectPlanner** (`claude.ai`) — plans architecture, writes execution briefs, reviews audit results, issues prompts to FabricEngineer.
+| Role | Where it runs | What it does |
+|---|---|---|
+| **ProjectPlanner** | Claude Desktop | Writes the task spec and acceptance criteria. Its only writes are in `handoff/`. |
+| **FabricEngineer** | Claude Code in VS Code | Executes an approved task on a branch, shows the diff before committing, pushes, opens a PR, and records the result in the task file. Never merges. |
+| **project-reviewer** | Separate, restricted Claude Code session (`.claude/reviewer/start.ps1`) | Checks each acceptance criterion with its own evidence and fills the Review section. It fixes nothing; a guard hook limits it to read-only commands and edits inside `handoff/`. |
 
-**FabricEngineer** (`Claude Code, VS Code`) — executes file operations, semantic model writes via `powerbi-modeling-mcp`, PBIR JSON fixes, git commits.
+The repo owner approves the spec, does the checks marked `by: user`, decides, and merges the PR. Acceptance criteria are frozen once the spec is approved, and a task gets two review rounds at most before the owner decides.
 
-**model-reviewer** — subagent that audits any `.SemanticModel/` folder against star-schema, naming, DAX, and hygiene standards. Invoked before any model work.
+**Handoff.** Each task is one file in `handoff/` (template: `handoff/_TEMPLATE.md`) carrying the spec, approval, execution notes, review and decision. Task files are local and gitignored because this repo is public; only the template is tracked.
+
+**Subagents are helpers, not roles.** FabricEngineer and the owner call them during a session:
+
+| Subagent | Purpose |
+|---|---|
+| `model-reviewer` | Audits a `.SemanticModel/` folder against star-schema, naming, DAX and hygiene standards. Run before model changes. |
+| `pbir-reviewer` | Read-only review of PBIR JSON (BOM, `Entity` and `queryRef` consistency, theme reference). Run before committing report edits. |
+| `project-state-reviewer` | Flags stale `state.md` and `decisions.md` files across projects. |
+| `session-recap-writer` | Updates `state.md` at the end of a session and proposes a commit. |
+
+Slash commands (`/new-project`, `/session-start`, `/end-session`, `/validate`, `/status`) and the Lotusoftware design system skill live under `.claude/`.
 
 ## Projects
 
@@ -64,17 +67,22 @@ All Power BI semantic models follow these standards:
 
 ```
 .claude/
-  agents/model-reviewer.md        ← semantic model audit agent
-  commands/new-project.md         ← /new-project scaffold command
-  commands/status.md              ← /status summary command
+  agents/                         ← model-reviewer, pbir-reviewer, project-state-reviewer,
+                                    session-recap-writer, project-reviewer
+  commands/                       ← /new-project, /session-start, /end-session, /validate, /status
+  hooks/                          ← session-start and post-MCP-write hooks
+  reviewer/                       ← start script, guard hook and settings for the restricted reviewer session
   skills/lotusoftware-dashboard-design/  ← design system (auto-loaded)
   settings.json                   ← tool permissions
 
+handoff/
+  _TEMPLATE.md                    ← task file template (task files are local, gitignored)
+
 _template/                        ← scaffold templates for new projects
   CLAUDE.md                       ← project context template (includes Analyst Mindset checklist)
-  README.md                       ← project README template
   state.md
   decisions.md
+projects/_template/README.md      ← project README template
 
 projects/<slug>/                  ← per-project folder (metadata + PBIP files co-located)
   CLAUDE.md                       ← goal, metrics, grain, stakeholders
@@ -102,7 +110,7 @@ Hard-won lessons from this repo are logged in [`HARNESS.md`](HARNESS.md). Highli
 | Tool | Purpose |
 |---|---|
 | `powerbi-modeling-mcp` (local, `plugin:powerbi-authoring`) | Semantic model read/write via XMLA |
-| `filesystem` MCP | Read/write repo files |
+| `filesystem` MCP | Lets ProjectPlanner (Claude Desktop) read the repo and write task files in `handoff/` |
 | Power BI Desktop | PBIP authoring, visual verification |
 
 ---

@@ -18,4 +18,26 @@ Hook guards: warns on modified `database.tmdl`/`model.tmdl` (added files pass), 
 
 ---
 
-*Last updated: 2026-11-11*
+## Task handoff and guarded reviewer (trial)
+
+| Item | Status | Commit / PR |
+|---|---|---|
+| `handoff/` task files, template and `project-reviewer` agent with guard hook | Complete | PR #21 |
+| Tighter handoff check rules | Complete | PR #23 |
+| First two trial tasks: README dashboard images; ecommerce model clean-up (measures to `_Measures`) | Complete | PR #22, PR #24 |
+
+Trial in progress: small tasks skip the handoff. Task files stay local (gitignored); only the template is tracked.
+
+---
+
+## Repo housekeeping since Wave 3
+
+| Item | Status | Commit / PR |
+|---|---|---|
+| retail-profitability scaffold, 4 report pages and 10 measures | Complete | PR #16, PR #17 |
+| README scaffold added to all portfolio projects | Complete | PR #18 |
+| Project paths fixed in docs; screenshots wired into READMEs | Complete | PR #19, #20 |
+
+---
+
+*Last updated: 2026-12-23*

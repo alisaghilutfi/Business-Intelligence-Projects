@@ -34,7 +34,7 @@ orphans on a naive join.
 ```mermaid
 flowchart LR
     A([Sales CSVs\n6 countries\n1,798,121 rows]) -->|Import| B[Snowflake schema\nfact_Sales · dim_Product\ndim_Manufacturer · dim_Geography\ndim_Date · ZipCountry key]
-    B -->|Import| C[Competitor_Sales_Analysis.SemanticModel\n5 DAX measures · 4 display folders]
+    B -->|Import| C[Competitor_Sales_Analysis.SemanticModel\n4 DAX measures · 2 display folders]
     C -->|live connection| D[Competitor_Sales_Analysis.Report\n2-page report]
 
     style A fill:#E1F5EE,stroke:#0F6E56,color:#085041
@@ -71,7 +71,7 @@ flowchart LR
 | Artifact | Type | Description |
 |---|---|---|
 | `Competitor_Sales_Analysis.Report` | Report | 2-page Power BI report — Competitor Sales Analysis, Advanced Insights |
-| `Competitor_Sales_Analysis.SemanticModel` | Semantic model | Import · snowflake schema · ZipCountry composite key · `_Measures` table · 5 DAX measures |
+| `Competitor_Sales_Analysis.SemanticModel` | Semantic model | Import · snowflake schema · ZipCountry composite key · 4 DAX measures on `fact_Sales` |
 
 ---
 
@@ -79,9 +79,8 @@ flowchart LR
 
 | Display folder | What it answers |
 |---|---|
-| Volume | Revenue, Units Sold — base aggregates in filter context |
-| Competitive | Sintec Revenue (manufacturer-filtered), Sintec Market Share % |
-| Time Intelligence | PY Sales, % Growth (YoY revenue change) |
+| Revenue | Sintec Revenue (manufacturer-filtered), PY Sales (prior-year revenue) |
+| Market Share | Sintec Market Share, % Growth (YoY revenue change) |
 
 ---
 
@@ -119,7 +118,7 @@ Competitor revenue figures share the same source as Sintec — no independent va
 ## How to Explore This Project
 
 - **Report:** `Competitor_Sales_Analysis.Report/definition/pages/` — PBIR visual JSON per page
-- **Semantic model:** `Competitor_Sales_Analysis.SemanticModel/definition/tables/_Measures.tmdl` — all DAX measures
+- **Semantic model:** `Competitor_Sales_Analysis.SemanticModel/definition/tables/fact_Sales.tmdl` — all DAX measures
 - **`CLAUDE.md`** — project goal, KPIs, grain, data sources, ZipCountry key rationale, known gaps
 - **`decisions.md`** — dated log of design decisions with rationale
 - **`state.md`** — current status, blockers, and next actions

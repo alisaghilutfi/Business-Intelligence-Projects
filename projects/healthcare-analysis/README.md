@@ -36,7 +36,7 @@ without geographic segmentation systematically mislabels NYC hospitals as outlie
 flowchart LR
     A([NY State 2016\nInpatient discharges\n26,286 rows]) -->|Import| B[Two-table model\nfact_Hospital_Discharges\ndim_Surgical_Program]
     B -->|Import| C[Analyzing_Healthcare.SemanticModel\nDAX measures · hardcoded state averages]
-    C -->|live connection| D[Analyzing_Healthcare.Report\n3-page report]
+    C -->|live connection| D[Analyzing_Healthcare.Report\n4-page report]
 
     style A fill:#E1F5EE,stroke:#0F6E56,color:#085041
     style B fill:#EEEDFE,stroke:#534AB7,color:#26215C
@@ -77,7 +77,7 @@ flowchart LR
 
 | Artifact | Type | Description |
 |---|---|---|
-| `Analyzing_Healthcare.Report` | Report | 3-page Power BI report — LOS Comparison, Cost Comparison, Hospital Profile |
+| `Analyzing_Healthcare.Report` | Report | 4-page Power BI report — Home (navigation), LOS Comparison, Cost Comparison, Hospital Profile |
 | `Analyzing_Healthcare.SemanticModel` | Semantic model | Import · two-table model · DAX measures · hardcoded state baseline constants |
 
 ---
@@ -86,23 +86,28 @@ flowchart LR
 
 | Display folder | What it answers |
 |---|---|
-| Volume | Total Discharges — count of stays in filter context |
-| LOS | Average LOS Days, % Var vs. state average (2.65 days) |
-| Cost | Average Cost per Discharge, % Var vs. state average ($20,910) |
+| Volume | Total Hospitals, Total Discharges, Total Surgeons |
+| Length of Stay | Average LOS Days, Average LOS Days ALL |
+| Cost | Average Cost per Discharge, Average Cost per Discharge ALL |
+| Variance | % Var Average LOS Days, % Var Average Cost per Discharge — vs. state average (2.65 days, $20,910) |
+| Labels | Title Selected Facility |
 
 ---
 
 ## Report Pages
 
-**Page 1 — LOS Comparison**
+**Home**
+Navigation page: a page navigator to the three analysis pages.
+
+**LOS Comparison**
 Hospital bar chart sorted by Average LOS Days, % variance vs. state average,
 illness severity and mortality risk breakdowns. Slicers: region, severity.
 
-**Page 2 — Cost Comparison**
+**Cost Comparison**
 Hospital bar chart sorted by Average Cost per Discharge, % variance vs. state average,
 NYC geographic split, disposition breakdown. Slicers: region, severity.
 
-**Page 3 — Hospital Profile**
+**Hospital Profile**
 Drill-through target. Full profile for a selected hospital: LOS, cost, patient mix
 (severity, mortality risk, age group, disposition), surgeon count, total discharges.
 

@@ -2,7 +2,7 @@
 
 ## Goal
 
-Answer how transaction volumes, fees, and taxes trend across segments and geographies at the macro level, and where operational exceptions (failed transactions, anomalous fee patterns) warrant investigation.
+Answer how transaction volumes, fees, and taxes trend across segments and geographies at the macro level, and which transactions (including failed ones) sit behind a segment.
 
 ## Metrics / KPIs
 
@@ -36,7 +36,7 @@ FinSight finance leadership (C-suite) and operations team.
 
 ## Notes from original README
 
-**Problem statement:** FinSight's finance leadership needs a single view that answers two questions at different levels of detail — macro trend across segments and geographies (C-suite) and specific operational exceptions (operations team) — without forcing either audience to navigate a report designed for the other.
+**Problem statement:** FinSight's finance leadership needs a single view that answers two questions at different levels of detail — macro trend across segments and geographies (C-suite) and the individual transactions behind a segment, including failed ones (operations team) — without forcing either audience to navigate a report designed for the other.
 
 **Architecture:** Star schema. `fact_Transactions` as central fact joined to `dim_Customer` and `dim_Date`. FinSight fictitious dataset — multi-segment, multi-region.
 

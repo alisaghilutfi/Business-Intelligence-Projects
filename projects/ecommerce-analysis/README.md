@@ -1,6 +1,6 @@
 # E-Commerce Performance & Cost Optimisation — Shipping break-even and cross-sell signals for Whiskique
 
-An end-to-end Power BI report on the Whiskique pet supply dataset (~500K order lines)
+An end-to-end Power BI report on the Whiskique pet supply dataset (24,404 order lines)
 answering two levers that together determine net profitability: where shipping costs can
 be reduced without hurting revenue, and which product combinations most reliably drive
 cross-sell and upsell conversions.
@@ -15,7 +15,7 @@ Whiskique's operations team needs to know where shipping costs can be reduced wi
 hurting revenue. Its marketing team needs to know which product combinations most
 reliably drive cross-sell conversions. Both questions share the same transactional data
 but require different analytical structures — a shipping cost model and a market basket
-correlation matrix.
+view.
 
 **Shipping at 25% of revenue.** At $385K on $1.55M revenue, shipping is the primary
 cost lever. Identifying the quantity break-even point where consolidation saves money
@@ -31,9 +31,9 @@ support natively. A calculated duplicate fact table with M:M cross-filter is req
 
 ```mermaid
 flowchart LR
-    A([Whiskique\n~500K order lines\nDec 2020-Dec 2021]) -->|Import| B[Snowflake schema\nfact_Sales · dim_Product\ndim_Customer · dim_Date\nfact_Market_Baskets]
-    B -->|Import| C[Ecommerce_Analysis.SemanticModel\nWhat-if parameter · DAX measures]
-    C -->|live connection| D[Ecommerce_Analysis.Report\n3-page report]
+    A([Whiskique\n24,404 order lines\nDec 2020-Dec 2021]) -->|Import| B[Snowflake schema\nfact_Sales · dim_Product\ndim_Customer · dim_Date\nfact_Market_Baskets]
+    B -->|Import| C[Ecommerce_Analysis.SemanticModel\nWhat-if parameter · 12 DAX measures]
+    C -->|live connection| D[Ecommerce_Analysis.Report\n7-page report]
 
     style A fill:#E1F5EE,stroke:#0F6E56,color:#085041
     style B fill:#EEEDFE,stroke:#534AB7,color:#26215C
@@ -57,14 +57,11 @@ flowchart LR
 - **`dim_State_Mapping` M:M BothDirections on Order State** — intentional to allow
   region filtering to flow bidirectionally across the model.
 
-- **Three-page decision progression** — Executive Summary (P&L overview) → Shipping
-  Metrics (cost optimisation) → Market Basket Analysis (cross-sell candidates).
+- **Decision progression across the main pages** — Executive Summary (P&L overview) →
+  Shipping Metrics (cost optimisation) → Market Basket Analysis (cross-sell candidates).
   Mirrors the actual workflow: understand the business first, then drill into the
-  two optimisation levers.
-
-- **`Buy Scenario Full Cost` uses `MINX + FILTER`** — selects minimum full cost
-  supplier at scenario volume, not just unit cost; exposes whether advantage is from
-  unit price or setup cost (two different negotiation levers).
+  two optimisation levers. Four supporting pages (Product Info, Customer Info,
+  Quantity Info, Data Clean Up) hold the detail views and a data check.
 
 ---
 
@@ -72,36 +69,46 @@ flowchart LR
 
 | Artifact | Type | Description |
 |---|---|---|
-| `Ecommerce_Analysis.Report` | Report | 3-page Power BI report — Executive Summary, Shipping Metrics, Market Basket Analysis |
-| `Ecommerce_Analysis.SemanticModel` | Semantic model | Import · snowflake schema · What-if parameter · DAX measures · `fact_Market_Baskets` M:M |
+| `Ecommerce_Analysis.Report` | Report | 7-page Power BI report — Data Clean Up, Customer Info, Product Info, Quantity Info, Executive Summary, Shipping Metrics, Market Basket Analysis |
+| `Ecommerce_Analysis.SemanticModel` | Semantic model | Import · snowflake schema · `_Measures` table (12 measures) · What-if parameter · `fact_Market_Baskets` M:M |
 
 ---
 
 ## Semantic Model — DAX Measure Library
 
-| Display folder | What it answers |
+| Display folder | Measures |
 |---|---|
-| Revenue & Margin | Total Sales, Profit Margin %, Profit — top-line P&L |
-| Shipping | Shipping (Baseline), Shipping (What-if), Shipping (Difference) — cost optimisation |
-| Customers | Customer LTV (Total Sales / Number of Customers) |
-| Market Basket | Product correlation coefficients for cross-sell affinity |
+| Profitability | Profit % |
+| Shipping | Shipping (Baseline), Shipping (What-if), Shipping (Difference), and the Baseline, What-if and Difference running totals — cost optimisation |
+| Customers | Number of Customers, Customer LTV (avg) — Total Sales / Number of Customers |
+| What-if | What-if quantity Value, Blended Shipping Cost Factor |
+| Diagnostics | Total_Rows — row-count check |
+
+Total Sales and Profit (Baseline) are not measures: the visuals aggregate the `Sales` column and the `Profit (Baseline)` calculated column directly.
 
 ---
 
 ## Report Pages
 
-**Page 1 — Executive Summary**
-Top-line KPI cards (Total Sales, Profit Margin %, Customer LTV), segment and
-geography breakdowns. Entry point for C-suite and cross-team navigation.
+**Executive Summary**
+KPI cards (Sales, Profit (Baseline), Profit %, Shipping (Baseline)), sales by
+category and product, a profit % treemap, a state map of sales, and a product slicer.
 
-**Page 2 — Shipping Metrics**
-What-if parameter slider (Blended Shipping Cost Factor), cost curves by quantity,
-state-level shipping cost vs. revenue scatter. Identifies break-even volume and
-high-cost states.
+**Shipping Metrics**
+What-if quantity slicer (drives Blended Shipping Cost Factor), cards for Shipping
+(Baseline), (What-if) and (Difference), cumulative running totals over time, shipping by
+product, and a state and region map. Identifies break-even volume and high-cost states.
 
-**Page 3 — Market Basket Analysis**
-Product pair correlation matrix, top cross-sell candidates ranked by affinity score.
-Candidates for "frequently bought together" prompts.
+**Market Basket Analysis**
+Product-level table, sales and profit % by product, and a product bar chart.
+Intended as the starting point for "frequently bought together" prompts.
+
+**Product Info, Customer Info, Quantity Info**
+Detail pages: sales, quantity and shipping cost per 1,000 miles by product; Customer LTV
+by state and customers by region; quantity and sales by order and invoice.
+
+**Data Clean Up**
+Data check: Total_Rows, an Invoice No count and a customer-by-state table.
 
 ---
 
@@ -109,10 +116,12 @@ Candidates for "frequently bought together" prompts.
 
 - **Total revenue $1.55M, profit margin 27.50% ($427K)**; shipping at $385K = 25%
   of revenue — the primary cost lever.
-- **Quantity-based consolidation reduces per-order shipping ~30%** moving from 1 to
-  2 units; diminishing returns beyond 4 units.
-- **Market basket correlation matrix surfaces high-affinity product pairs** — candidates
-  for "frequently bought together" prompts.
+- **Quantity-based consolidation lowers shipping** — Shipping (What-if) is $473,792.50
+  at quantity 1, about 12.5% lower at quantity 2 (factor 0.8) and $326,054.50 at
+  quantity 5 (about 31% lower); each further tier cuts less than the first two.
+- **The Market Basket Analysis page shows sales and profit % by product** in a table,
+  a combo chart and a bar chart — the input for choosing "frequently bought together"
+  candidates. It does not calculate product-pair correlation.
 - **Certain states show disproportionately high shipping costs relative to revenue** —
   possible carrier or fulfilment centre inefficiencies worth investigating.
 
@@ -140,7 +149,7 @@ incremental revenue effect.
 |---|---|
 | Source | Whiskique fictitious pet supply dataset |
 | Grain | One row per line item sold (Stock Code × Invoice No × Transaction Date) |
-| Rows | ~500K order lines |
+| Rows | 24,404 order lines (25,065 rows in the source file; 661 without an Invoice No removed) |
 | Date range | Dec 2020 – Dec 2021 |
 | Known gaps | LTV does not account for frequency or tenure; shipping model is uniform, not carrier-tiered |
 
