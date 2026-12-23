@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "New_Measures"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Profit %"
                 }
               },
-              "queryRef": "New_Measures.Profit %",
+              "queryRef": "_Measures.Profit %",
               "nativeQueryRef": "Profit %"
             }
           ]
@@ -39,7 +39,7 @@
               "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "New_Measures"
+                    "Entity": "_Measures"
                   }
                 },
                 "Property": "Profit %"

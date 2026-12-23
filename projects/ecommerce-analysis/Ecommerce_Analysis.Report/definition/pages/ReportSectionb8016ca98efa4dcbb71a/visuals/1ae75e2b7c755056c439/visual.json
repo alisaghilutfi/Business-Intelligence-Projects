@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "fact_Sales"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Shipping (What-if)"
                 }
               },
-              "queryRef": "Sales.Shipping (What-if)",
+              "queryRef": "_Measures.Shipping (What-if)",
               "nativeQueryRef": "Shipping (What-if)"
             }
           ]
@@ -39,7 +39,7 @@
               "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "fact_Sales"
+                    "Entity": "_Measures"
                   }
                 },
                 "Property": "Shipping (What-if)"

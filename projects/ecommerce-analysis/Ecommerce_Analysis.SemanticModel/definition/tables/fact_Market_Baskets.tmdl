@@ -1,8 +1,9 @@
-/// Calculated duplicate of fact_Sales for market basket analysis. Same grain and columns as fact_Sales. The M:M relationship with fact_Sales on Invoice No (BothDirections) is intentional — it enables co-purchase correlation: filtering one product in fact_Sales propagates across the M:M join to surface other products bought on the same invoice in fact_Market_Baskets.
+/// Calculated copy of fact_Sales for market basket analysis. Grain: same as fact_Sales (one row per line item sold). Source: DAX calculated table = fact_Sales, so it holds the same 24,404 rows and refreshes with it. Joined to fact_Sales on Invoice No as many-to-many, both directions (intentional, enables co-purchase correlation). Limitations: duplicates the fact data; its Transaction Date drives the three running-total measures; the both-direction M:M can give unexpected filter propagation.
 table fact_Market_Baskets
 	lineageTag: d6fcc938-85a2-4f0a-8648-d90027fa63a8
 
 	column 'Transaction Date'
+		isHidden
 		formatString: General Date
 		lineageTag: 348bc108-b0dc-4cd6-95e9-a84751942dd1
 		summarizeBy: none
@@ -17,6 +18,7 @@ table fact_Market_Baskets
 		annotation SummarizationSetBy = Automatic
 
 	column 'Customer ID'
+		isHidden
 		formatString: 0
 		lineageTag: 54d2c2f2-5d1d-49b1-b5f5-9dff5338d466
 		summarizeBy: count
@@ -26,6 +28,7 @@ table fact_Market_Baskets
 		annotation SummarizationSetBy = Automatic
 
 	column Description
+		isHidden
 		lineageTag: 7379be81-0df3-4bb2-8266-2be3b635896f
 		summarizeBy: none
 		isNameInferred
@@ -34,6 +37,7 @@ table fact_Market_Baskets
 		annotation SummarizationSetBy = Automatic
 
 	column 'Stock Code'
+		isHidden
 		lineageTag: da85a9bf-94e0-4ae7-b292-55212dd3701d
 		summarizeBy: none
 		isNameInferred
@@ -42,6 +46,7 @@ table fact_Market_Baskets
 		annotation SummarizationSetBy = Automatic
 
 	column 'Invoice No'
+		isHidden
 		formatString: 0
 		lineageTag: 302a05c7-44f8-4dde-8cb2-09426c120fa7
 		summarizeBy: none
@@ -51,6 +56,7 @@ table fact_Market_Baskets
 		annotation SummarizationSetBy = Automatic
 
 	column Quantity
+		isHidden
 		formatString: 0
 		lineageTag: 51283a30-327a-41a6-9a2b-4e39b5b62d18
 		summarizeBy: sum
@@ -60,6 +66,7 @@ table fact_Market_Baskets
 		annotation SummarizationSetBy = Automatic
 
 	column Sales
+		isHidden
 		lineageTag: 78813641-61cc-45f3-a3bb-10ffd5059358
 		summarizeBy: sum
 		isNameInferred
@@ -70,6 +77,7 @@ table fact_Market_Baskets
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column 'Unit Price'
+		isHidden
 		lineageTag: 2c1a5a71-a014-4c42-a0dc-5e7e47f5281b
 		summarizeBy: sum
 		isNameInferred
@@ -80,6 +88,7 @@ table fact_Market_Baskets
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column 'Shipping Cost'
+		isHidden
 		lineageTag: c014aaad-dbbc-41ca-9c3b-88b66fe6848f
 		summarizeBy: sum
 		isNameInferred
@@ -90,6 +99,7 @@ table fact_Market_Baskets
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column COGS
+		isHidden
 		lineageTag: 54e0bcac-7a10-4441-8dd7-8c0f4931c4ee
 		summarizeBy: sum
 		isNameInferred
@@ -100,6 +110,7 @@ table fact_Market_Baskets
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column 'Profit (Baseline)'
+		isHidden
 		lineageTag: fbee0727-6ad9-4be0-930c-33f2ddc59328
 		summarizeBy: sum
 		isNameInferred

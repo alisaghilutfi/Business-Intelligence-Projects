@@ -1,4 +1,4 @@
-/// Date dimension. One row per calendar date (2020-01-01 to 2021-12-31). Marked as official date table for time intelligence. Generated via CALENDAR(). Contains Year, Month, Month Name, Quarter, Day Name. Use dim_Date[Date] in all time intelligence calculations.
+/// Date dimension (dataCategory Time). Grain: one row per calendar date, 2020-01-01 to 2021-12-31. Source: DAX calculated table CALENDAR(DATE(2020,1,1), DATE(2021,12,31)), not generated from the data. Limitations: fixed date range; no visual uses it; fact_Sales[Transaction Date] is date-time, so the relationship may not match all rows (not verified); Year, Month, Month Name, Quarter and Day Name are unused.
 table dim_Date
 	lineageTag: bfc8c415-bc51-4174-9cf6-af9ca27e95d5
 	dataCategory: Time

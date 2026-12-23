@@ -1,9 +1,10 @@
-/// State-to-region lookup. One row per state abbreviation. Contains state name, region, and abbreviation. Joined to dim_Customer via Order State with M:M BothDirections — intentional: multiple customers share the same state, and cross-filtering in both directions enables slicing customers by region.
+/// State-to-region lookup. Grain: one row per Order State code (state), with state name and region. Source: state_region_mapping.csv (public DataCamp dataset) loaded with Power Query. Joined to dim_Customer on Order State as many-to-many, both directions (intentional, so region filters flow to customers). Limitations: static lookup, uniqueness of Order State not enforced by the model; State Abbreviations is not used by any visual.
 table dim_State_Mapping
 	lineageTag: bb58b8b0-ca0f-4f54-a0be-7dd2ac308cb2
 
 	column 'Order State'
 		dataType: string
+		isHidden
 		lineageTag: af1626b6-dc1d-44a5-b9a4-75fc9004e425
 		summarizeBy: none
 		sourceColumn: Order State

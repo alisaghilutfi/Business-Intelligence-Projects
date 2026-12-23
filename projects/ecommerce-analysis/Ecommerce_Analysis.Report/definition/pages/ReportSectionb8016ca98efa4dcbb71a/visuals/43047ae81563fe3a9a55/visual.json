@@ -76,13 +76,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "fact_Sales"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Baseline running total"
                 }
               },
-              "queryRef": "Sales.Baseline running total",
+              "queryRef": "_Measures.Baseline running total",
               "nativeQueryRef": "Baseline running total"
             },
             {
@@ -90,13 +90,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "fact_Sales"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "What-if running total"
                 }
               },
-              "queryRef": "Sales.What-if running total",
+              "queryRef": "_Measures.What-if running total",
               "nativeQueryRef": "What-if running total"
             },
             {
@@ -104,13 +104,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "fact_Sales"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Difference running total"
                 }
               },
-              "queryRef": "Sales.Difference running total",
+              "queryRef": "_Measures.Difference running total",
               "nativeQueryRef": "Difference running total"
             }
           ]
@@ -140,7 +140,7 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "fact_Sales"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Difference running total"

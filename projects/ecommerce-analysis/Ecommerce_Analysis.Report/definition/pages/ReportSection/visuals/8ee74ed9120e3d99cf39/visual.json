@@ -20,13 +20,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "fact_Sales"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Total_Rows"
                 }
               },
-              "queryRef": "Sales.Total_Rows",
+              "queryRef": "_Measures.Total_Rows",
               "nativeQueryRef": "Total_Rows"
             }
           ]
@@ -39,7 +39,7 @@
               "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "fact_Sales"
+                    "Entity": "_Measures"
                   }
                 },
                 "Property": "Total_Rows"
