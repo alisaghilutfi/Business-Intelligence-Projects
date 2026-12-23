@@ -13,7 +13,7 @@ In scope:
 Out of scope:
 
 Acceptance criteria (frozen once approved)
-- AC1: <criterion> | check: <how> | evidence: <what to show>
+- AC1: <criterion> | check: <how> | evidence: <what to show> | by: reviewer | user
 
 Stop and ask if:
 
@@ -30,13 +30,13 @@ Result commit:
 PR:
 - AC1: <result> | evidence: <command, output, file>
 
-Deviations from spec: <or "none">
-Not done / not verified:
+Deviations from spec: <list, or "none">
+Not done / not verified: <list, or "none">
 
 ## 4. Review (project-reviewer)
 
 Checked at commit:
-- AC1: PASS | FAIL | NOT CHECKED | evidence:
+- AC1: PASS | FAIL | NOT CHECKED | USER CHECK | evidence:
 
 Findings
 - F1 [high|medium|low] <finding> | evidence: | FabricEngineer reply: fixed | disputed
@@ -47,5 +47,6 @@ Verdict: accept | changes | escalate
 
 ## 5. Decision (user)
 
+User checks (criteria marked by: user):
 Decision:
 Trial notes: <relays by hand, role slips, time spent, what was awkward>
