@@ -1,10 +1,21 @@
 #!/bin/sh
-# PBIP profile pre-commit -- warns on modified Desktop-managed TMDL, blocks local-state files and secrets.
+# PBIP profile pre-commit -- warns on modified Desktop-managed TMDL, blocks env files, local-state files and secrets.
+
+# Block env files at any depth (.env.example is allowed; deletions are not listed).
+ENV_PAT='(^|/)\.env(\.[^/]*)?$'
+staged=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR)
+env_hits=$(echo "$staged" | grep -E "$ENV_PAT" | grep -vE '\.env\.example$')
+if [ -n "$env_hits" ]; then
+  echo "Blocked: env files must not be committed:"
+  echo "$env_hits"
+  echo "These files hold secrets (override: git commit --no-verify)."
+  exit 1
+fi
 
 # database.tmdl / model.tmdl are required PBIP files owned by Power BI Desktop.
 # Added files pass. Modified files warn only (does not block).
 TMDL_PAT='(^|/)(database|model)\.tmdl$'
-tmdl_mod=$(git diff --cached --name-only --diff-filter=M | grep -E "$TMDL_PAT")
+tmdl_mod=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=M | grep -E "$TMDL_PAT")
 if [ -n "$tmdl_mod" ]; then
   echo "Warning: Desktop-managed TMDL file(s) modified in this commit:" >&2
   echo "$tmdl_mod" | sed 's/^/  /' >&2
@@ -12,7 +23,7 @@ if [ -n "$tmdl_mod" ]; then
 fi
 
 # Block Power BI local-state files.
-local_hits=$(git diff --cached --name-only --diff-filter=ACM \
+local_hits=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACM \
   | grep -E '(^|/)localSettings\.json$|(^|/)unappliedChanges\.json$')
 if [ -n "$local_hits" ]; then
   echo "Blocked: localSettings.json / unappliedChanges.json are machine-local state:"
@@ -22,7 +33,7 @@ if [ -n "$local_hits" ]; then
 fi
 
 # Warn on BOM in staged Report JSON files (does not block).
-bom_hits=$(git diff --cached --name-only --diff-filter=ACM \
+bom_hits=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACM \
   | grep -E '\.Report/.*\.json$' \
   | while read f; do
       if git show ":$f" 2>/dev/null | head -c 3 | od -An -tx1 | grep -q 'ef bb bf'; then

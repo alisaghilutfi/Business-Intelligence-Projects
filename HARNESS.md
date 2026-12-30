@@ -112,6 +112,8 @@ This prevents silent drift in long sessions where the original goal gets lost ac
 
 `analyst-mindset` is a global skill (`~/.claude/skills/`, source dev-environment `claude/skills/`); AI-readiness guidance comes from the `fabric-skills` plugin.
 
+`report-standards-tests` is a project skill (`.claude/skills/`), an unmodified copy from pugliabi/dicarlo-skill-pack pinned at commit `7d9d8e0ee50922dea0dcb453849f56ddc1b7bddd`; during the trial it only reports and never blocks.
+
 - **Deny rules** (`.claude/settings.json`, `permissions.deny`): blocks edits to Desktop-managed auto-date TMDL tables (`LocalDateTable_*`, `DateTableTemplate_*`), `diagramLayout.json`, and `.pbix` binaries; blocks `git push origin main`, `git push --force`, and all `git push -f` variants. These rules govern Claude Code's built-in Edit/Write/Bash tools only — they do not apply to Bash subprocesses or your own terminal. Source: `dev-environment/templates/pbip/settings.fragment.json`.
 
 ---

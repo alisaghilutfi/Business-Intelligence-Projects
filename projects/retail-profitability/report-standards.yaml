@@ -1,0 +1,20 @@
+# Report standards: retail-profitability (approved 2026-12-30; trial: report only, never blocks)
+# Project exception: 1920x1080 and the project's own theme, per design-brief.md.
+page:
+  size: [1920, 1080]
+  max_visuals: 12
+text:
+  min_font_size: 10              # design-system.md, Label size
+  title_required: true
+  title_exempt_types: [textbox, shape, image, slicer, actionButton, cardVisual]
+accessibility:
+  alt_text_required: true
+  tab_order_set: true
+theme:
+  no_visual_level_colours: true  # conditional formatting is allowed
+  no_visual_level_fonts: true
+naming:
+  page_names_not_default: true
+  visual_names_not_default: true
+filters:
+  no_hidden_filters_without_note: true   # no automatic test; check by hand
