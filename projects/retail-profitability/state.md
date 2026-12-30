@@ -10,3 +10,9 @@ None.
 
 ## Next step
 P4 sidebar nav deferred to polish pass.
+- YoY and LY figures are wrong until one year is selected: with no selection they compare
+  2018-2021 with roughly 2018-2020. Year slicers have no default and are not synced across pages.
+- Add alt text to 41 visuals and explicit titles to 13 charts and tables.
+- p2_kpi_top_cat shows only Total Sales, not the top category.
+- p3_rail_discount: replace the donut of average discount with a bar chart.
+- Page 2, top right: the planned category status badges were never built.
